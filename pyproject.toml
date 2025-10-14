@@ -1,0 +1,23 @@
+[project]
+name = "t2sql"
+version = "0.1.0"
+description = "Text-to-SQL PoC CLI with agentic loop"
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=1.0.0",
+    "psycopg[binary]>=3.1.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0.0",
+]
+readme = "README.md"
+license = {text = "MIT"}
+
+[project.scripts]
+t2sql = "t2sql.t2sql_cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["t2sql"]

@@ -1,0 +1,116 @@
+# Table and Column Meanings
+
+tables:
+  customers:
+    description: "Registered users who can place orders"
+    columns:
+      id: "Unique customer identifier (PRIMARY KEY)"
+      email: "Customer email address (PII - use aggregates only)"
+      full_name: "Customer full name (PII)"
+      country_code: "ISO 3166-1 alpha-3 country code (e.g., USA, KOR, JPN)"
+      phone: "Customer phone number (PII)"
+      account_type: "Account type: 'individual' for consumers, 'business' for corporate accounts"
+      created_at: "Account creation timestamp"
+      updated_at: "Last profile update timestamp"
+
+  products:
+    description: "Inventory items available for purchase"
+    columns:
+      id: "Unique product identifier (PRIMARY KEY)"
+      sku: "Stock Keeping Unit - unique product code"
+      name: "Product display name"
+      category: "Top-level product category (e.g., 'Electronics', 'Home & Garden')"
+      subcategory: "Secondary category (e.g., 'Laptops', 'Kitchen Appliances')"
+      base_price: "Base price before regional adjustments"
+      currency: "Currency code (mostly USD)"
+      is_active: "Whether product is currently available for sale"
+      created_at: "Product creation timestamp"
+
+  warehouses:
+    description: "Physical fulfillment centers"
+    columns:
+      id: "Unique warehouse identifier (PRIMARY KEY)"
+      code: "Short warehouse code (e.g., 'US-WEST', 'KOR-SEL')"
+      name: "Warehouse full name"
+      country_code: "ISO 3166-1 alpha-3 country code"
+      city: "City where warehouse is located"
+      is_active: "Whether warehouse is currently operational"
+
+  inventory:
+    description: "Stock levels per product per warehouse"
+    columns:
+      id: "Unique inventory record identifier (PRIMARY KEY)"
+      product_id: "Foreign key to products (REFERENCES products.id)"
+      warehouse_id: "Foreign key to warehouses (REFERENCES warehouses.id)"
+      quantity_available: "Current available stock (not reserved)"
+      quantity_reserved: "Stock reserved for pending orders"
+      last_updated: "Last inventory update timestamp"
+
+  orders:
+    description: "Customer purchase transactions"
+    columns:
+      id: "Unique order identifier (PRIMARY KEY)"
+      order_number: "Human-readable order number"
+      customer_id: "Foreign key to customers (REFERENCES customers.id)"
+      status: "Order status: 'pending', 'confirmed', 'shipped', 'delivered', 'cancelled'"
+      total_amount: "Total order value including all items and fees"
+      currency: "Currency code for this order"
+      shipping_country_code: "Destination country code"
+      created_at: "Order creation timestamp (when cart was converted to order)"
+      confirmed_at: "When payment was confirmed"
+      shipped_at: "When order was shipped (use for revenue recognition)"
+      delivered_at: "When order was delivered to customer"
+
+  order_items:
+    description: "Individual line items within each order"
+    columns:
+      id: "Unique order item identifier (PRIMARY KEY)"
+      order_id: "Foreign key to orders (REFERENCES orders.id)"
+      product_id: "Foreign key to products (REFERENCES products.id)"
+      quantity: "Number of units ordered"
+      unit_price: "Price per unit at time of order"
+      line_total: "Total for this line item (quantity * unit_price)"
+      created_at: "Line item creation timestamp"
+
+  shipments:
+    description: "Shipment tracking for orders"
+    columns:
+      id: "Unique shipment identifier (PRIMARY KEY)"
+      order_id: "Foreign key to orders (REFERENCES orders.id)"
+      warehouse_id: "Foreign key to warehouses (REFERENCES warehouses.id)"
+      tracking_number: "Carrier tracking number"
+      carrier: "Shipping carrier name (e.g., 'FedEx', 'DHL')"
+      status: "Shipment status: 'preparing', 'in_transit', 'delivered', 'failed'"
+      shipped_at: "When shipment left warehouse"
+      delivered_at: "When shipment was delivered"
+      created_at: "Shipment record creation timestamp"
+
+  returns:
+    description: "Product return requests and processing"
+    columns:
+      id: "Unique return identifier (PRIMARY KEY)"
+      order_id: "Foreign key to orders (REFERENCES orders.id)"
+      return_number: "Human-readable return number"
+      reason: "Customer-provided return reason"
+      status: "Return status: 'requested', 'approved', 'received', 'refunded', 'rejected'"
+      refund_amount: "Amount refunded to customer"
+      created_at: "Return request creation timestamp"
+      processed_at: "When return was fully processed"
+
+relationships:
+  - "customers.id → orders.customer_id (one customer has many orders)"
+  - "orders.id → order_items.order_id (one order has many items)"
+  - "products.id → order_items.product_id (one product appears in many order items)"
+  - "products.id → inventory.product_id (one product has inventory in many warehouses)"
+  - "warehouses.id → inventory.warehouse_id (one warehouse stores many products)"
+  - "orders.id → shipments.order_id (one order may have multiple shipments)"
+  - "warehouses.id → shipments.warehouse_id (one warehouse processes many shipments)"
+  - "orders.id → returns.order_id (one order may have multiple return requests)"
+
+business_logic:
+  - "Revenue recognition: Use orders.shipped_at, not orders.created_at"
+  - "Total order value: SUM(order_items.line_total) should equal orders.total_amount"
+  - "Available stock: inventory.quantity_available (quantity_reserved is for pending orders)"
+  - "Country analysis: Use customers.country_code or orders.shipping_country_code depending on question"
+  - "Active products: Filter by products.is_active = TRUE for current catalog"
+  - "Order completion: Only include orders with status IN ('shipped', 'delivered') for completed sales"
