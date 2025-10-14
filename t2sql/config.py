@@ -35,6 +35,9 @@ class Config:
         self.log_dir: Path = Path(os.getenv("LOG_DIR", "./logs"))
         self.log_dir.mkdir(parents=True, exist_ok=True)
 
+        # Miscellaneous
+        self.max_retry: int = os.getenv("MAX_RETRY", 1)
+
     @staticmethod
     def _get_required(key: str) -> str:
         """Get a required environment variable or exit with error.

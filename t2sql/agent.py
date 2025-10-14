@@ -28,6 +28,7 @@ class Agent:
         self.system_prompt = get_system_prompt()
         self.history: List[Dict[str, Any]] = []
         self.max_history_turns = max_history_turns
+        self.max_retry = config.max_retry
 
         logger.info(f"Agent initialized with model: {self.model}")
         logger.debug(f"System prompt length: {len(self.system_prompt)} chars")
@@ -41,7 +42,7 @@ class Agent:
         messages = [{"role": "system", "content": self.system_prompt}]
 
         # Add recent history (keep last N turns to control context size)
-        recent_history = self.history[-(self.max_history_turns * 3) :]  # 3 messages per turn avg
+        recent_history = self.history[-(self.max_history_turns * 3):]  # 3 messages per turn avg
         messages.extend(recent_history)
 
         return messages
@@ -92,7 +93,7 @@ class Agent:
 
         # Track retries (max 1 per turn)
         retry_count = 0
-        max_retries = 1
+        max_retries = self.max_retry
 
         while retry_count <= max_retries:
             # Build messages and call OpenAI
