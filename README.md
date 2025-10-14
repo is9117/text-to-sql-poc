@@ -27,6 +27,8 @@ A proof-of-concept command-line interface for translating natural language quest
 
 ## Installation
 
+### Quick Start
+
 1. **Install uv** (if not already installed):
    ```bash
    # macOS/Linux
@@ -39,61 +41,70 @@ A proof-of-concept command-line interface for translating natural language quest
    pip install uv
    ```
 
-2. **Clone the repository**:
+2. **Clone and setup**:
    ```bash
    cd text-to-sql-poc
+
+   # One-command setup: sync dependencies from lock file
+   uv sync
+
+   # Create .env file from template
+   make setup-env
+
+   # Edit .env with your credentials
+   # Then run the application
+   make run
    ```
 
-3. **Create a virtual environment and install dependencies**:
-   ```bash
-   # uv will automatically use Python 3.12 as specified in .python-version
-   uv venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
-   # Install dependencies
-   uv pip install -r requirements.txt
-
-   # Or install in development mode
-   uv pip install -e .
-   ```
-
-   **Alternative: One-command setup with uv sync**:
-   ```bash
-   uv sync  # Creates venv and installs all dependencies automatically
-   ```
+That's it! `uv sync` automatically:
+- Detects Python 3.12 from `.python-version`
+- Creates a virtual environment (`.venv`)
+- Installs all dependencies from `pyproject.toml`
+- Creates/updates the lock file (`uv.lock`)
 
 ### Using the Makefile
 
-For convenience, a `Makefile` is provided with common commands:
+A comprehensive `Makefile` is provided with modern uv commands:
 
 ```bash
 # See all available commands
 make help
 
-# Quick setup (creates venv, installs dependencies)
+# Quick setup (sync dependencies + create .env)
 make setup
 
-# Create .env file from template
-make setup-env
-
-# Run the application
+# Run the application (uses uv run)
 make run
+
+# Add a new dependency
+make add PKG=requests
+
+# Add a dev dependency
+make add-dev PKG=pytest
+
+# Update lock file after manual pyproject.toml changes
+make lock
 
 # Clean up (remove venv and cached files)
 make clean
 
-# View recent logs
-make logs
-
-# Check project info
+# View project information
 make info
 ```
 
-Available Makefile targets:
-- **UV commands**: `install`, `dev`, `sync`, `venv`, `clean`, `update`
-- **T2SQL commands**: `run`, `run-direct`, `test`, `format`, `lint`, `check`
-- **Setup commands**: `setup`, `setup-env`, `info`
-- **Log commands**: `logs`, `logs-tail`, `logs-clean`
+**Available Makefile targets:**
+
+- **Setup Commands**: `sync`, `lock`, `setup`, `setup-env`
+- **Dependency Management**: `add`, `add-dev`, `remove`
+- **Application Commands**: `run`, `test`, `format`, `lint`, `check`
+- **Maintenance**: `clean`, `info`, `logs`, `logs-tail`, `logs-clean`
+- **Development Helpers**: `shell`, `python`, `db-check`
+
+All commands use modern uv features:
+- `uv sync` - Sync dependencies from lock file
+- `uv run` - Run commands in the project environment
+- `uv add` - Add dependencies to pyproject.toml
+- `uv lock` - Update the lock file
 
 ## Configuration
 
@@ -142,14 +153,20 @@ Ensure your PostgreSQL database is running and accessible. The application will:
 
 ### Starting the CLI
 
+Using the Makefile (recommended):
 ```bash
-python -m t2sql
+make run
 ```
 
-Or directly:
-
+Or directly with uv:
 ```bash
-python t2sql/t2sql_cli.py
+uv run python -m t2sql
+```
+
+Or manually activate the virtual environment:
+```bash
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+python -m t2sql
 ```
 
 ### Interactive Session

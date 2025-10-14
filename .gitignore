@@ -43,3 +43,6 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+# Claude Code
+PROMPT.md
